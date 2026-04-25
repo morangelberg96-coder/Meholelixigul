@@ -1,0 +1,695 @@
+```html
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחולל משחקי איקס-עיגול לימודיים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary: #4361ee;
+            --primary-hover: #3a0ca3;
+            --text-main: #2b2d42;
+            --text-muted: #8d99ae;
+            --border: #e2e8f0;
+            --danger: #ef233c;
+            --success: #2ecc71;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Rubik', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 2.2rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            margin-top: 2rem;
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .color-pickers {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        input[type="color"] {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .question-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .btn-remove-q {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .btn-remove-q:hover {
+            text-decoration: underline;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .btn-success {
+            background: var(--success);
+            width: 100%;
+            font-size: 1.3rem;
+            padding: 1rem;
+            margin-top: 2rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .actions-bottom {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* תצוגה מקדימה */
+        #preview-section {
+            display: none;
+            margin-top: 3rem;
+            border-top: 2px dashed var(--border);
+            padding-top: 2rem;
+        }
+        
+        #preview-iframe {
+            width: 100%;
+            height: 600px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            margin-top: 1rem;
+            background: white;
+        }
+
+        @media (max-width: 600px) {
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+            .color-pickers {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>מחולל איקס-עיגול לימודי 🎮</h1>
+        <p class="subtitle">הכניסו את התוכן שלכם, בחרו צבעים, וצרו משחק רספונסיבי מוכן לשימוש!</p>
+
+        <form id="generator-form" onsubmit="handleGenerate(event)">
+            
+            <h2 class="section-title">1. הגדרות כלליות</h2>
+            <div class="form-group">
+                <label for="game-title">כותרת המשחק:</label>
+                <input type="text" id="game-title" value="משחק איקס-עיגול" required placeholder="לדוגמה: אוצר מילים באנגלית">
+            </div>
+            <div class="form-group">
+                <label for="game-subtitle">כותרת משנה (תת-כותרת):</label>
+                <input type="text" id="game-subtitle" value="ענו נכון כדי לתפוס משבצת!" required placeholder="לדוגמה: כיתה ד' | תרגול למבחן">
+            </div>
+
+            <h2 class="section-title">2. בחירת צבעים עיקריים</h2>
+            <div class="form-group color-pickers">
+                <div class="color-picker-group">
+                    <input type="color" id="color-1" value="#ff9ff3">
+                    <label for="color-1">צבע ראשי (למשל ורוד)</label>
+                </div>
+                <div class="color-picker-group">
+                    <input type="color" id="color-2" value="#9b59b6">
+                    <label for="color-2">צבע משני (למשל סגול)</label>
+                </div>
+            </div>
+
+            <h2 class="section-title">3. מאגר השאלות</h2>
+            <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.95rem;">
+                מומלץ להזין לפחות 10-15 שאלות. התשובות יתערבבו באופן אוטומטי בזמן המשחק.
+            </p>
+
+            <div id="questions-container">
+                <!-- השאלות יתווספו לכאן דינמית -->
+            </div>
+
+            <button type="button" class="btn btn-outline" onclick="addQuestionBlock()">+ הוסף שאלה למאגר</button>
+
+            <button type="submit" class="btn btn-success">✨ צור וספק קישור להורדת המשחק ✨</button>
+        </form>
+
+        <div id="preview-section">
+            <h2 class="section-title">מוכן! תצוגה מקדימה והורדה:</h2>
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 1rem;">
+                <button class="btn" onclick="downloadHTML()" style="background: var(--text-main);">📥 הורד את קובץ המשחק למחשב</button>
+            </div>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+                קובץ ה-HTML שירד מכיל את כל המשחק בתוכו. אפשר לשלוח אותו ישירות, או להעלות לאתר בית הספר.
+            </p>
+            <iframe id="preview-iframe"></iframe>
+        </div>
+
+    </div>
+
+    <!-- כאן אנחנו שומרים את "תבנית" המשחק המקורית כטקסט בלבד כדי לא להפעיל אותה בטעות במחולל -->
+    <textarea id="game-template" style="display: none;">
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[[TITLE]]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: [[COLOR1]];
+            --primary-purple: [[COLOR2]];
+            --dark-purple: #2b2d42;
+            --light-pink: #fdebd0;
+            --white: #ffffff;
+            --bg-gradient: linear-gradient(135deg, [[COLOR1]] 0%, [[COLOR2]] 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Rubik', sans-serif; }
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--dark-purple);
+            overflow-x: hidden;
+        }
+        header {
+            text-align: center;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            max-width: 90vw;
+        }
+        h1 { font-size: 2.2rem; color: var(--dark-purple); margin-bottom: 0.5rem; }
+        .status {
+            font-size: 1.5rem; font-weight: 500; color: var(--primary-purple);
+            background: var(--white); padding: 0.5rem 1.5rem; border-radius: 50px;
+            margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .status span { font-weight: bold; font-size: 1.8rem; }
+        .player-x { color: var(--primary-pink) !important; }
+        .player-o { color: var(--primary-purple) !important; filter: brightness(0.8); }
+        .board {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;
+            background: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90vw; max-width: 400px; aspect-ratio: 1;
+        }
+        .cell {
+            background: var(--white); border-radius: 15px; display: flex;
+            align-items: center; justify-content: center; font-size: 4rem;
+            font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, background-color 0.2s; user-select: none;
+        }
+        .cell:hover { transform: scale(0.95); background: #fdf2e9; }
+        .cell:empty:hover { background: var(--primary-pink); opacity: 0.5; }
+        .btn-restart {
+            margin-top: 2rem; padding: 1rem 2rem; font-size: 1.2rem; font-weight: bold;
+            background: var(--dark-purple); color: var(--white); border: none;
+            border-radius: 50px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-restart:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.6); display: flex; align-items: center;
+            justify-content: center; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease; z-index: 1000; padding: 1rem;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: var(--white); padding: 2.5rem; border-radius: 20px;
+            text-align: center; max-width: 100%; width: 450px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3); transform: translateY(-50px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .question-text { font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-purple); }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn {
+            padding: 1rem; font-size: 1.1rem; background: #f0f3f4; border: 2px solid #bdc3c7;
+            border-radius: 10px; cursor: pointer; transition: all 0.2s; color: var(--dark-purple);
+            font-weight: 500;
+        }
+        .option-btn:hover { background: var(--primary-pink); border-color: var(--primary-purple); color: var(--white); }
+        .option-btn.correct { background: #2ecc71 !important; border-color: #27ae60 !important; color: white !important; }
+        .option-btn.wrong { background: #e74c3c !important; border-color: #c0392b !important; color: white !important; }
+        #feedback-msg { margin-top: 15px; font-size: 1.2rem; font-weight: bold; min-height: 1.5em; }
+        .confetti { position: fixed; top: -10px; width: 10px; height: 10px; z-index: 999; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+        
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .cell { font-size: 3rem; }
+            .options-grid { grid-template-columns: 1fr; }
+            .modal-content { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>[[TITLE]]</h1>
+        <p>[[SUBTITLE]]</p>
+    </header>
+    <div class="status" id="status-display">תור: <span id="current-player" class="player-x">X</span></div>
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div><div class="cell" data-index="4"></div><div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div><div class="cell" data-index="7"></div><div class="cell" data-index="8"></div>
+    </div>
+    <button class="btn-restart" onclick="initGame()">משחק חדש</button>
+
+    <div class="modal-overlay" id="question-modal">
+        <div class="modal-content">
+            <h2 class="question-text" id="question-text">שאלה</h2>
+            <div class="options-grid" id="options-container"></div>
+            <div id="feedback-msg"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="game-over-modal">
+        <div class="modal-content">
+            <h2 class="question-text" id="game-over-text">המנצח...</h2>
+            <button class="btn-restart" onclick="initGame()">שחקו שוב (שאלות חדשות)</button>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [[QUESTIONS_JSON]];
+        let questionDeck = [];
+        let boardState = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let pendingCellIndex = null;
+        const winningConditions = [ [0,1,2],[3,4,5],[6,7,8], [0,3,6],[1,4,7],[2,5,8], [0,4,8],[2,4,6] ];
+        const cells = document.querySelectorAll('.cell');
+        const statusDisplay = document.getElementById('current-player');
+        const questionModal = document.getElementById('question-modal');
+        const gameOverModal = document.getElementById('game-over-modal');
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function getNextQuestion() {
+            if (questionDeck.length === 0) { questionDeck = shuffle([...allQuestions]); }
+            return questionDeck.pop();
+        }
+
+        function initGame() {
+            boardState = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X'; gameActive = true; updateStatusDisplay();
+            cells.forEach(cell => { cell.innerText = ''; cell.classList.remove('player-x', 'player-o'); });
+            closeModals();
+        }
+
+        function updateStatusDisplay() {
+            statusDisplay.innerText = currentPlayer;
+            statusDisplay.className = currentPlayer === 'X' ? 'player-x' : 'player-o';
+        }
+
+        cells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                const index = cell.getAttribute('data-index');
+                if (boardState[index] !== '' || !gameActive) return;
+                pendingCellIndex = index; openQuestionModal();
+            });
+        });
+
+        function openQuestionModal() {
+            const currentQ = getNextQuestion();
+            document.getElementById('question-text').innerText = currentQ.q;
+            document.getElementById('feedback-msg').innerText = '';
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            let options = [{text: currentQ.correct, isCorrect: true}];
+            currentQ.wrong.forEach(w => { if(w) options.push({text: w, isCorrect: false}) });
+            options = shuffle(options);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn'; btn.innerText = opt.text;
+                btn.onclick = () => handleAnswer(opt.isCorrect, btn);
+                optionsContainer.appendChild(btn);
+            });
+            questionModal.classList.add('active');
+        }
+
+        function handleAnswer(isCorrect, selectedBtn) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+            const feedback = document.getElementById('feedback-msg');
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                feedback.style.color = '#2ecc71'; feedback.innerText = 'כל הכבוד! תשובה נכונה.';
+                setTimeout(() => { questionModal.classList.remove('active'); placeMark(pendingCellIndex); }, 1500);
+            } else {
+                selectedBtn.classList.add('wrong');
+                feedback.style.color = '#e74c3c'; feedback.innerText = 'טעות! התור עובר ליריב.';
+                setTimeout(() => {
+                    questionModal.classList.remove('active');
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X'; updateStatusDisplay();
+                }, 2000);
+            }
+        }
+
+        function placeMark(index) {
+            boardState[index] = currentPlayer;
+            const cell = document.querySelector(`.cell[data-index="${index}"]`);
+            cell.innerText = currentPlayer;
+            cell.classList.add(currentPlayer === 'X' ? 'player-x' : 'player-o');
+            checkWin();
+        }
+
+        function checkWin() {
+            let roundWon = false;
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) { roundWon = true; break; }
+            }
+            if (roundWon) {
+                gameActive = false; showGameOver(`השחקן המנצח הוא ${currentPlayer}! 🎉`);
+                shootConfetti(); return;
+            }
+            if (!boardState.includes('')) { gameActive = false; showGameOver('תיקו! משחק צמוד! 🤝'); return; }
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X'; updateStatusDisplay();
+        }
+
+        function showGameOver(msg) {
+            document.getElementById('game-over-text').innerText = msg;
+            gameOverModal.classList.add('active');
+        }
+
+        function closeModals() { questionModal.classList.remove('active'); gameOverModal.classList.remove('active'); }
+
+        function shootConfetti() {
+            const colors = ['[[COLOR1]]', '[[COLOR2]]', '#ff6b6b', '#48dbfb', '#1dd1a1', '#feca57'];
+            for(let i=0; i<80; i++) {
+                let conf = document.createElement('div');
+                conf.classList.add('confetti'); conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 3 + 2) + 's'; conf.style.opacity = Math.random();
+                document.body.appendChild(conf); setTimeout(() => conf.remove(), 5000);
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
+    </textarea>
+
+    <script>
+        let questionCount = 0;
+        let generatedHTML = '';
+
+        // פונקציה להוספת שדות הזנה לשאלה חדשה
+        function addQuestionBlock(qText = '', correct = '', w1 = '', w2 = '', w3 = '') {
+            questionCount++;
+            const container = document.getElementById('questions-container');
+            
+            const div = document.createElement('div');
+            div.className = 'question-card';
+            div.id = `q-block-${questionCount}`;
+            
+            div.innerHTML = `
+                <h3>שאלה ${questionCount}</h3>
+                <button type="button" class="btn-remove-q" onclick="removeQuestionBlock(${questionCount})">הסר ✖</button>
+                
+                <div class="form-group">
+                    <label>השאלה / המילה:</label>
+                    <input type="text" class="q-val-text" required placeholder="לדוגמה: מה פירוש המילה Dog?" value="${qText}">
+                </div>
+                
+                <div class="answers-grid">
+                    <div class="form-group">
+                        <label style="color: var(--success);">תשובה נכונה:</label>
+                        <input type="text" class="q-val-correct" required placeholder="לדוגמה: כלב" value="${correct}">
+                    </div>
+                    <div class="form-group">
+                        <label style="color: var(--danger);">מסיח 1 (שגוי):</label>
+                        <input type="text" class="q-val-w1" required placeholder="לדוגמה: חתול" value="${w1}">
+                    </div>
+                    <div class="form-group">
+                        <label style="color: var(--danger);">מסיח 2 (שגוי):</label>
+                        <input type="text" class="q-val-w2" placeholder="(אופציונלי)" value="${w2}">
+                    </div>
+                    <div class="form-group">
+                        <label style="color: var(--danger);">מסיח 3 (שגוי):</label>
+                        <input type="text" class="q-val-w3" placeholder="(אופציונלי)" value="${w3}">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeQuestionBlock(id) {
+            const block = document.getElementById(`q-block-${id}`);
+            if(block) block.remove();
+        }
+
+        // אתחול עם 2 שאלות דוגמה
+        window.onload = () => {
+            addQuestionBlock('איך אומרים "חתול" באנגלית?', 'Cat', 'Dog', 'Fish', 'Bird');
+            addQuestionBlock('איך אומרים "ירוק" באנגלית?', 'Green', 'Red', 'Blue', 'Yellow');
+        };
+
+        // בניית קובץ ה-HTML הסופי
+        function handleGenerate(e) {
+            e.preventDefault();
+            
+            // איסוף נתוני ההגדרות
+            const title = document.getElementById('game-title').value;
+            const subtitle = document.getElementById('game-subtitle').value;
+            const color1 = document.getElementById('color-1').value;
+            const color2 = document.getElementById('color-2').value;
+
+            // איסוף שאלות
+            const questionsArray = [];
+            document.querySelectorAll('.question-card').forEach(card => {
+                const q = card.querySelector('.q-val-text').value.trim();
+                const correct = card.querySelector('.q-val-correct').value.trim();
+                const w1 = card.querySelector('.q-val-w1').value.trim();
+                const w2 = card.querySelector('.q-val-w2').value.trim();
+                const w3 = card.querySelector('.q-val-w3').value.trim();
+
+                if(q && correct) {
+                    const wrongs = [w1, w2, w3].filter(w => w !== '');
+                    if(wrongs.length > 0) {
+                        questionsArray.push({ q: q, correct: correct, wrong: wrongs });
+                    }
+                }
+            });
+
+            if(questionsArray.length === 0) {
+                alert("חובה להזין לפחות שאלה אחת תקינה עם מסיחים!");
+                return;
+            }
+
+            // משיכת תבנית הקוד
+            let template = document.getElementById('game-template').value;
+
+            // החלפת המשתנים בתבנית לנתוני המשתמש
+            // בגלל שיש הרבה [[TITLE]] החלפנו בעזרת ביטוי רגולרי גלובלי
+            template = template.replace(/\[\[TITLE\]\]/g, title);
+            template = template.replace(/\[\[SUBTITLE\]\]/g, subtitle);
+            template = template.replace(/\[\[COLOR1\]\]/g, color1);
+            template = template.replace(/\[\[COLOR2\]\]/g, color2);
+            
+            // הכנסת השאלות כמערך JSON שעבר המרה למחרוזת בטוחה
+            template = template.replace('[[QUESTIONS_JSON]]', JSON.stringify(questionsArray));
+
+            generatedHTML = template;
+
+            // הצגת התצוגה המקדימה
+            const previewSection = document.getElementById('preview-section');
+            const iframe = document.getElementById('preview-iframe');
+            
+            previewSection.style.display = 'block';
+            
+            // טעינת הקוד לתוך ה-IFrame
+            iframe.srcdoc = generatedHTML;
+            
+            // גלילה למטה לתוצאה
+            previewSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // פונקציה להורדת הקובץ למחשב
+        function downloadHTML() {
+            if(!generatedHTML) return;
+            
+            const title = document.getElementById('game-title').value.replace(/[^a-zA-Zא-ת0-9]/g, '_');
+            const fileName = `משחק_איקס_עיגול_${title}.html`;
+            
+            // יצירת קובץ מסוג Blob
+            const blob = new Blob([generatedHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            // יצירת אלמנט קישור נסתר ולחיצה עליו
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            
+            // ניקוי
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
+
+
+```
